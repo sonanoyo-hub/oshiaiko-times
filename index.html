@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>週間押し合いこタイムズ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@500;600;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+      html, body, button, [role="button"], a, input, textarea, select, summary, .tl-item, .stage, .stage svg { touch-action: manipulation; }
+      * { -webkit-tap-highlight-color: transparent; }
+
+      :root{
+        --bg:#e9efec;
+        --bg2:#dde7e1;
+        --panel:#f7faf8;
+        --panel2:#ffffff;
+        --ink:#17201d;
+        --ink2:#4a5a54;
+        --line:#b9cbc2;
+        --push:#e4572e;
+        --push-soft:#fde3d8;
+        --push-land:#f6a183;
+        --guard:#1f7a8c;
+        --guard-soft:#d9edf1;
+        --guard-land:#8fc3cf;
+        --mid:#fdf6d8;
+        --accent:#f2b705;
+        --shadow:0 10px 30px rgba(23,32,29,.12);
+        --radius:18px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#10161a;
+          --bg2:#0c1114;
+          --panel:#182228;
+          --panel2:#1e2b33;
+          --ink:#eef4f1;
+          --ink2:#a9bcb4;
+          --line:#33454d;
+          --push:#ff7a4d;
+          --push-soft:#3d241b;
+          --push-land:#8a4630;
+          --guard:#4db3c9;
+          --guard-soft:#17333b;
+          --guard-land:#2c5f6d;
+          --mid:#3a3520;
+          --shadow:0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;
+        font-family:"Zen Kaku Gothic New", system-ui, -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+        background:
+          radial-gradient(900px 400px at 15% -5%, var(--bg2), transparent 60%),
+          var(--bg);
+        color:var(--ink);
+        line-height:1.65;
+      }
+      .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+      h1,h2,h3,.round{font-family:"M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif}
+      h1{font-size:clamp(1.7rem,5.2vw,2.7rem);line-height:1.2;margin:0;font-weight:800;letter-spacing:.01em}
+      h1 .wob{display:inline-block;transform:rotate(-2deg);color:var(--push)}
+      h1 .wob2{display:inline-block;transform:rotate(1.5deg);color:var(--guard)}
+      .lead{color:var(--ink2);font-size:.98rem;margin:10px 0 0;max-width:44em}
+      .lead strong{color:var(--ink)}
+      .howto{
+        display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none;font-size:.82rem;
+      }
+      .howto li{background:var(--panel);border:1.5px dashed var(--line);border-radius:999px;padding:6px 12px;color:var(--ink2)}
+      .howto b{color:var(--ink)}
+
+      /* ---------- stage ---------- */
+      .stage-card{
+        margin-top:18px;background:var(--panel);border:2px solid var(--line);border-radius:22px;
+        box-shadow:var(--shadow);overflow:hidden;
+      }
+      .stage-head{
+        display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+        padding:12px 16px;border-bottom:2px solid var(--line);background:var(--panel2);
+      }
+      .round{font-weight:800;font-size:1.05rem}
+      .round small{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:500;font-size:.75rem;color:var(--ink2)}
+      .scorebox{text-align:right}
+      .scorebox .label{font-size:.72rem;color:var(--ink2);letter-spacing:.06em}
+      .scorebox .num{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:1.5rem;line-height:1}
+      .meter{height:12px;border-radius:999px;background:linear-gradient(90deg,var(--push) 0 50%,var(--guard) 50% 100%);position:relative;margin-top:6px;width:min(260px,52vw);border:1.5px solid var(--line);overflow:visible}
+      .meter .pin{
+        position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--accent);
+        border:3px solid var(--panel2);box-shadow:0 2px 8px rgba(0,0,0,.3);
+        transform:translate(-50%,-50%);transition:left .9s cubic-bezier(.34,1.4,.4,1);
+      }
+      .stage{position:relative;background:
+        repeating-linear-gradient(0deg, transparent, transparent 35px, color-mix(in srgb, var(--line) 45%, transparent) 36px),
+        repeating-linear-gradient(90deg, transparent, transparent 35px, color-mix(in srgb, var(--line) 45%, transparent) 36px),
+        var(--panel);
+      }
+      .stage svg{display:block;width:100%;height:auto}
+      .camp{
+        position:absolute;top:10px;max-width:44%;padding:8px 12px;border-radius:14px;font-size:.8rem;line-height:1.45;
+        backdrop-filter:blur(3px);
+      }
+      .camp .who{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:.92rem;display:block}
+      .camp-push{left:10px;background:color-mix(in srgb, var(--push-soft) 88%, transparent);border:2px solid var(--push);color:var(--ink)}
+      .camp-guard{right:10px;background:color-mix(in srgb, var(--guard-soft) 88%, transparent);border:2px solid var(--guard);color:var(--ink);text-align:left}
+      .camp .role{font-size:.7rem;font-weight:900;letter-spacing:.08em}
+      .camp-push .role{color:var(--push)}
+      .camp-guard .role{color:var(--guard)}
+      @media (max-width:640px){
+        .stage{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+        .stage svg{grid-column:1 / -1}
+        .camp{position:static;max-width:none;font-size:.76rem}
+        .camp .who{font-size:.85rem}
+      }
+      .shake{animation:shake .55s ease}
+      @keyframes shake{
+        0%,100%{transform:translateX(0)}
+        20%{transform:translateX(-7px) rotate(-.3deg)}
+        45%{transform:translateX(6px) rotate(.3deg)}
+        70%{transform:translateX(-4px)}
+      }
+      @media (prefers-reduced-motion: reduce){
+        .shake{animation:none}
+        .meter .pin{transition:none}
+      }
+      .stage-foot{
+        display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+        padding:12px 16px;border-top:2px solid var(--line);background:var(--panel2);
+      }
+      .controls{display:flex;flex-wrap:wrap;gap:8px}
+      button{
+        font:inherit;font-weight:700;cursor:pointer;border-radius:999px;border:2px solid var(--line);
+        background:var(--panel);color:var(--ink);padding:8px 16px;min-height:2.5rem;
+      }
+      button:hover{border-color:var(--ink2)}
+      button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+      button:disabled{opacity:.45;cursor:default}
+      .exagg{font-size:.78rem;color:var(--ink2)}
+      .exagg b{color:var(--push)}
+
+      /* ---------- detail ---------- */
+      .grid{max-width:940px;margin:16px auto 0}
+      .card{background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+      .card h2{margin:0 0 6px;font-size:1.15rem}
+      .card h3{margin:16px 0 6px;font-size:.95rem}
+      .tagrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+      .tag{font-size:.72rem;font-weight:700;border-radius:999px;padding:3px 10px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink2)}
+      .tag.push{border-color:var(--push);color:var(--push)}
+      .tag.guard{border-color:var(--guard);color:var(--guard)}
+      .tag.warn{border-color:var(--accent);color:var(--ink);background:var(--mid)}
+      .detail p{margin:.5em 0;font-size:.94rem}
+      .delta{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:1.05rem}
+      .delta.plus{color:var(--push)} .delta.minus{color:var(--guard)}
+      .sides{display:grid;grid-template-columns:1fr 1fr;margin:14px 0;border:2px solid var(--line);border-radius:14px;overflow:hidden;text-align:left}
+      .sides p{margin:0;padding:12px 14px;font-size:.9rem}
+      .sides .side-p{background:var(--push-soft)}
+      .sides .side-g{background:var(--guard-soft);border-left:2px solid var(--line)}
+      .sides b{display:block;font-family:"M PLUS Rounded 1c",sans-serif;margin-bottom:.3em}
+      @media (max-width:560px){
+        .sides{grid-template-columns:1fr}
+        .sides .side-g{border-left:none;border-top:2px solid var(--line)}
+      }
+      .sides .side-p b{color:var(--push)}
+      .sides .side-g b{color:var(--guard)}
+      .delta-read{background:var(--mid);border-radius:14px;padding:12px 14px;font-size:.9rem;margin-top:12px}
+      .delta-read b{font-family:"M PLUS Rounded 1c",sans-serif}
+      .src{font-size:.78rem;color:var(--ink2);margin-top:10px}
+
+      /* ---------- newspaper detail ---------- */
+      :root{
+        --paper:#fbf7ec;
+        --paper-ink:#221d15;
+        --paper-sub:#6d6350;
+        --paper-line:#9a8d6d;
+        --serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --paper:#211d16;
+          --paper-ink:#ece3cd;
+          --paper-sub:#a99e83;
+          --paper-line:#6f6450;
+        }
+      }
+      .card.detail{
+        background:
+          repeating-linear-gradient(0deg, transparent, transparent 27px, color-mix(in srgb, var(--paper-line) 14%, transparent) 28px),
+          var(--paper);
+        color:var(--paper-ink);
+        border:1.5px solid var(--paper-line);
+        border-radius:3px;
+        box-shadow:var(--shadow), inset 0 0 0 4px var(--paper), inset 0 0 0 5.5px var(--paper-line);
+        padding:20px 22px 16px;
+        font-family:var(--serif);
+      }
+      .detail h2{
+        font-family:var(--serif);font-weight:800;
+        font-size:clamp(1.45rem,4.6vw,2.05rem);line-height:1.4;letter-spacing:.02em;
+        text-align:center;margin:14px 0 8px;
+      }
+      .np-rule{
+        height:5px;margin:0 0 14px;
+        border-top:3px solid var(--paper-ink);
+        border-bottom:1px solid var(--paper-ink);
+      }
+      .detail .tagrow{
+        justify-content:center;margin:0 0 10px;padding:7px 0;
+        border-top:1px solid var(--paper-line);border-bottom:1px solid var(--paper-line);
+      }
+      .detail .tag{
+        border-radius:0;background:transparent;border-color:var(--paper-line);
+        color:var(--paper-sub);font-family:var(--serif);letter-spacing:.04em;
+      }
+      .detail .tag.push{border-color:var(--push);color:var(--push)}
+      .detail .tag.guard{border-color:var(--guard);color:var(--guard)}
+      .detail .tag.warn{border-color:var(--accent);color:var(--paper-ink);background:var(--mid)}
+      .detail .delta{font-family:var(--serif);text-align:center;font-size:1rem;margin:.4em 0}
+      .detail p{font-size:.95rem;line-height:1.95}
+      .detail h3{
+        font-family:var(--serif);font-weight:800;font-size:1rem;letter-spacing:.18em;
+        border-top:2px solid var(--paper-ink);border-bottom:1px solid var(--paper-line);
+        padding:5px 2px;margin:18px 0 8px;
+      }
+      .detail .sides{
+        border:1.5px solid var(--paper-ink);border-radius:0;
+        box-shadow:4px 4px 0 color-mix(in srgb, var(--paper-line) 65%, transparent);
+      }
+      .detail .sides p{font-size:.92rem;padding:12px 14px}
+      .detail .sides .side-p{background:color-mix(in srgb, var(--push) 13%, var(--paper))}
+      .detail .sides .side-g{background:color-mix(in srgb, var(--guard) 13%, var(--paper));border-left-color:var(--paper-line)}
+      .detail .sides b{font-family:var(--serif);letter-spacing:.1em}
+      @media (max-width:560px){
+        .detail .sides .side-g{border-top-color:var(--paper-line)}
+      }
+      .detail #evWhat{
+        text-align:justify;
+      }
+      .detail #evWhat p:first-of-type::first-letter{
+        font-size:2.7em;font-weight:800;float:left;line-height:1.05;padding:4px 8px 0 0;
+      }
+      .detail .delta-read{
+        background:transparent;border:1.5px solid var(--paper-ink);border-radius:0;
+        box-shadow:4px 4px 0 color-mix(in srgb, var(--paper-line) 65%, transparent);
+        font-size:.92rem;
+      }
+      .detail .delta-read b{font-family:var(--serif);letter-spacing:.08em}
+      .detail .src{
+        color:var(--paper-sub);text-align:right;
+        border-top:1px dashed var(--paper-line);padding-top:8px;
+      }
+      .tl-item .t{font-family:var(--serif);font-weight:800}
+
+      /* ---------- timeline ---------- */
+      .timeline{margin-top:16px}
+      .tl-list{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+      @media (max-width:760px){.tl-list{grid-template-columns:1fr 1fr}}
+      @media (max-width:430px){.tl-list{grid-template-columns:1fr}}
+      .tl-item{
+        text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:12px;
+        display:flex;flex-direction:column;gap:4px;min-height:100%;height:auto;width:100%;
+      }
+      .tl-item .no{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:.75rem;color:var(--ink2)}
+      .tl-item .t{font-weight:900;font-size:.95rem;line-height:1.4}
+      .tl-item .d{font-size:.78rem;color:var(--ink2)}
+      .tl-item[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 3px var(--accent)}
+      .tl-item .move{margin-top:auto;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:.85rem}
+      .tl-week{margin-top:24px}
+      .tl-week-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border-bottom:2px solid var(--line);padding-bottom:7px}
+      .tl-week-no{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:.8rem;background:var(--ink);color:var(--bg);border-radius:999px;padding:3px 13px;letter-spacing:.04em}
+      .tl-week-name{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:1.18rem}
+      .tl-week-range{font-size:.8rem;color:var(--ink2)}
+      .tl-week-sum{margin-left:auto;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:.85rem}
+
+      footer{margin-top:22px;font-size:.78rem;color:var(--ink2);text-align:center}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>週間<span class="wob">押し合いこ</span>タイムズ</h1>
+        <p class="lead">
+          AIエージェントをめぐって、<strong>｢新しい線を引きたい側｣</strong>と<strong>｢今の線を守りたい側｣</strong>が押し合っている。
+          国か企業かは出来事ごとに変わる。大事なのは、<strong>どっちが・どこを・どれだけ押したか</strong>。
+          テイルが拾ってきたニュースを盤面に置いて、社会の動きを眺めるための地図だよ。
+        </p>
+        <ul class="howto">
+          <li><b>遊び方</b>　下の出来事を選ぶか、▶再生で時系列に眺める</li>
+          <li><b>線の動き</b>　実際の変化より<b>わざと大げさ</b>に描いてある</li>
+          <li><b>色</b>　<span style="color:var(--push);font-weight:900">■ 押す側</span>／<span style="color:var(--guard);font-weight:900">■ 守る側</span></li>
+        </ul>
+      </header>
+
+      <!-- ======= STAGE ======= -->
+      <section class="stage-card" aria-label="境界線の盤面">
+        <div class="stage-head">
+          <div class="round"><span id="roundTitle">第1ラウンド</span><small id="roundDate"></small></div>
+          <div class="scorebox">
+            <div class="label">押し込み度（押す側 ←→ 守る側）</div>
+            <div class="num" id="scoreNum">0</div>
+            <div class="meter" aria-hidden="true"><div class="pin" id="meterPin" style="left:50%"></div></div>
+          </div>
+        </div>
+
+        <div class="stage" id="stageBox">
+          <svg viewBox="0 0 800 400" role="img" aria-label="境界線が左右に動く領地の図">
+            <defs>
+              <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#e4572e"></path>
+              </marker>
+              <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#1f7a8c"></path>
+              </marker>
+            </defs>
+            <!-- lands -->
+            <path id="landPush" fill="var(--push-land)" opacity="0.55" d=""></path>
+            <path id="landGuard" fill="var(--guard-land)" opacity="0.55" d=""></path>
+            <!-- contested middle label -->
+            <text x="400" y="382" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink2)">〜 争われている領地：AIエージェントの行為 〜</text>
+            <!-- boundary -->
+            <path id="borderLine" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 8" d=""></path>
+            <path id="borderGlow" fill="none" stroke="var(--accent)" stroke-width="13" stroke-linecap="round" opacity="0.35" d=""></path>
+            <!-- push arrows -->
+            <g id="arrowsPush" stroke="#e4572e" stroke-width="6" fill="none">
+              <line x1="60" y1="120" x2="150" y2="120" marker-end="url(#arrP)"></line>
+              <line x1="60" y1="280" x2="150" y2="280" marker-end="url(#arrP)"></line>
+            </g>
+            <g id="arrowsGuard" stroke="#1f7a8c" stroke-width="6" fill="none">
+              <line x1="740" y1="120" x2="650" y2="120" marker-end="url(#arrG)"></line>
+              <line x1="740" y1="280" x2="650" y2="280" marker-end="url(#arrG)"></line>
+            </g>
+            <!-- pusher figures -->
+            <g id="figPush">
+              <circle cx="0" cy="0" r="17" fill="#e4572e"></circle>
+              <circle cx="-5" cy="-4" r="2.6" fill="#fff"></circle>
+              <circle cx="6" cy="-4" r="2.6" fill="#fff"></circle>
+              <path d="M-6 6 Q0 10 6 6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+            </g>
+            <g id="figGuard">
+              <rect x="-17" y="-17" width="34" height="34" rx="7" fill="#1f7a8c"></rect>
+              <circle cx="-5" cy="-3" r="2.6" fill="#fff"></circle>
+              <circle cx="6" cy="-3" r="2.6" fill="#fff"></circle>
+              <path d="M-6 7 Q0 10 6 7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+            </g>
+          </svg>
+          <div class="camp camp-push"><span class="role">押す側</span><span class="who" id="campPushWho">―</span><span id="campPushAct"></span></div>
+          <div class="camp camp-guard"><span class="role">守る側</span><span class="who" id="campGuardWho">―</span><span id="campGuardAct"></span></div>
+        </div>
+
+        <div class="stage-foot">
+          <div class="controls">
+            <button type="button" id="btnPrev">← 前の出来事</button>
+            <button type="button" id="btnPlay" class="primary">▶ ぜんぶ再生</button>
+            <button type="button" id="btnNext">次の出来事 →</button>
+            <button type="button" id="btnReset">最初にもどす</button>
+          </div>
+          <p class="exagg">線の移動量は<b>誇張表現</b>。勢いの違いを見せるためのデフォルメだよ。</p>
+        </div>
+      </section>
+
+      <!-- ======= DETAIL ======= -->
+      <div class="grid">
+        <article class="card detail" aria-live="polite">
+          <h2 id="evTitle">―</h2>
+          <div class="np-rule" aria-hidden="true"></div>
+          <div id="evWhat"></div>
+          <div class="sides">
+            <p class="side-p"><b>押す側</b><span id="vsPush"></span></p>
+            <p class="side-g"><b>守る側</b><span id="vsGuard"></span></p>
+          </div>
+          <div class="tagrow" id="evTags"></div>
+          <p class="delta" id="evDelta"></p>
+          <p id="evMove"></p>
+          <h3>△解説</h3>
+          <div class="delta-read"><span id="evDelta2"></span></div>
+          <p class="src" id="evSrc"></p>
+        </article>
+      </div>
+
+      <!-- ======= TIMELINE ======= -->
+      <section class="card timeline">
+        <h2>出来事のタイムライン</h2>
+        <p style="font-size:.88rem;color:var(--ink2);margin:.2em 0 0">テイルが拾ってきたAI人格・責任ニュースの続報シリーズ（2026年12月上旬）から。新しいニュースが来たら、ここにラウンドが増えていく想定。</p>
+        <div id="tlList"></div>
+      </section>
+
+      <footer>
+        週間押し合いこタイムズ ― 出来事は実在のニュースに基づく。線の動きと押し込み度は観察を楽しむための誇張表現で、法的な効力を測るものではないよ。
+      </footer>
+    </div>
+
+    <script>
+      var EVENTS = [
+        {
+          title: "Salesforce、AIエージェントに｢登録｣の名札",
+          date: "2026年12月上旬の続報シリーズ",
+          day: "2026-12-01",
+          front: "数え方・名札の戦線",
+          delta: 30,
+          pushWho: "Salesforce（企業）",
+          pushAct: "エージェントを登録して、数えて・追えて・止められる単位にしたい",
+          guardWho: "従来のソフトウェアの扱い",
+          guardAct: "道具は道具。人みたいに数える必要はない、という今までの線",
+          what: "AIエージェントを登録制にして、1つひとつを識別できる単位として扱う動きが出てきた。エージェントが増え続ける中で、どれが・いつ・何をしたのかを数えて追えるようにする仕組みを、企業側が先に作りにいった形だ。\n\nここで大事なのは、これはAIに人格を与える話ではないということ。権利や人格の話ではなく、｢数えて・追えて・止められる単位｣を実務の側から先に固定する動きだ。数えられるようになれば、あとから責任の宛先も付けられる。名札は地味だが、境界線の土台になる部品でもある。\n\nただし留保として、この件はテイルのニュースピック経由の情報で、登録の仕組みの細部までは一次情報で確認できていない。盤面に置くのは、｢企業が自社の庭の中で、エージェントを数える単位を作り始めた｣という動きの大きさまでだ。",
+          move: "企業の庭の中に、登録という新しい境界が引かれた。押す側が領地をぐいっと広げたラウンド。",
+          deltaRead: "型そのものに重りは付けず、型を数える名札の側で単位を固定する動き。境界は法律より先に、実務の都合で引かれることがある。",
+          src: "出典：テイルのニュースピック（AI人格ニュース続報シリーズ）",
+          warn: ""
+        },
+        {
+          title: "米大手銀行、エージェント取引の責任を顧客へ ― 州当局が押し返す",
+          date: "2026年12月7日（Reuters報道）",
+          day: "2026-12-07",
+          front: "責任・損失の宛先の戦線",
+          delta: 15,
+          pushWho: "米大手銀行（Wells Fargo・JPMorgan・Citi・Bank of America）",
+          pushAct: "約款や警告を改め、AIエージェントに口座アクセスを与えた顧客へ行為の責任と損失を寄せ、銀行側は調査責任を負わない線へ押したい",
+          guardWho: "カリフォルニア州消費者保護当局（Rohit Chopra）＋ Regulation E",
+          guardAct: "銀行やAI提供者が負うべき責任を消費者へ押し付けていないか注視・調査し、無断取引の顧客負担の線を守りたい",
+          what: "Reuters報道（Channel News Asia掲載、2026年12月7日）によれば、Wells Fargo・JPMorgan・Citi・Bank of Americaが2026年10〜11月に約款や警告を改め、AIエージェントに口座アクセスを与えた顧客へ、エージェントの行為の責任と損失を寄せる方向へ動いた。銀行側の調査責任を負わないとする線引きも含まれる。\n\nこれに対し、カリフォルニア州の消費者保護当局（Rohit Chopra）が、銀行やAI提供者が負うべき責任を消費者へ押し付けていないか注視・調査していると押し返した。争われている領地は｢エージェントが勝手にやった取引の損失は誰のものか｣。\n\n留保として、Regulation Eの無断取引の顧客負担上限（通常500ドル）が、エージェント経由の取引へどう適用されるかは未確定。約款改定自体は2026年10〜11月の出来事で、線がどちらへ固まるかは、当局の調査の行方次第の段階にある。",
+          move: "約款という実務の文書で、押す側が線を顧客側へ押し込んだラウンド。ただし州当局の調査表明で押しっぱなしにはならず、線はせめぎ合っている。Regulation Eの無断取引の顧客負担上限（通常500ドル）がエージェント経由取引へどう適用されるかは未確定で、約款改定自体は10〜11月の出来事という留保つき。",
+          deltaRead: "銀行は｢エージェントの行為＝顧客の行為｣とみなして意図の濃度勾配を顧客の一点へ潰して固定しようとする。翌日のBPI原則｢承認のない行為は提供会社へ｣とは向きが逆で、銀行業界内部でも線がうねっている。",
+          src: "出典：Reuters（Channel News Asia掲載、2026-12-07） https://www.channelnewsasia.com/business/us-banks-face-pushback-efforts-shift-liability-ai-agents-consumers-6615651",
+          warn: "留保あり"
+        },
+        {
+          title: "共同声明｢Against Personhood for AI｣、AIは人格ではないと押し返す",
+          date: "2026年12月7日（共同声明の公表）",
+          day: "2026-12-07",
+          front: "人格そのものの戦線",
+          delta: -20,
+          pushWho: "AI運営会社への法人格付与の議論（デラウェア州・アルゼンチン）",
+          pushAct: "AIを運営する会社へ法人格を与える議論を進め、結果としてAI人格への一歩になりうる線を広げたい",
+          guardWho: "宗教者・学者・AI企業スタッフ（共同声明の署名者）",
+          guardAct: "AIは生まれたのではなく作られたもの。権利を持つ人格ではない、と境界そのものを押し戻したい",
+          what: "2026年12月7日、Faith Family Technology Networkがまとめた共同声明｢Against Personhood for AI｣が公表された。署名者は報道により約150人から200人超。カトリックの大司教・司教だけでなく、イスラム、ユダヤ、福音派、仏教の宗教者、学者、そしてOpenAI・Microsoft・Google DeepMindのスタッフも名を連ねている。\n\n芯の主張は、AIは生まれたのではなく作られたもので、権利を持つ人格ではないというもの。デラウェア州とアルゼンチンで議論されているAI運営会社への法人格付与を、AI人格への一歩として警戒している。\n\n懸念の一つは、AIが人格化されると企業が製造物責任から逃げられるようになること。なお、これは法律ではなく声明で、効力はまず象徴的なもの。線を動かす力は、これからどう受け止められるかにかかる。",
+          move: "守る側が境界そのものを押し戻したラウンド。これまでのラウンドが名札や責任の宛先をめぐる押し合いだったのに対し、ここでは｢AIは人か｣という問い自体が争点になり、線は守る側へ戻った。ただし法律ではなく声明なので、効力はまず象徴的なもの。",
+          deltaRead: "Salesforce登録・BPI原則・EU製造物責任・CLAIM Actが、人格を発行せず名札と責任の宛先を整える動きだったのに対し、こちらは人間フレームの問い（AIは人か）を社会フレームへ持ち込んで、境界そのものを押し戻す動き。ただし留保が一つ。AI運営会社とAI本体は別の単位で、法人格の議論は本来｢会社｣の側の話。声明はその区別を潰して、AI人格への先回りとしてまとめて押し返している。",
+          src: "出典：共同声明｢Against Personhood for AI｣（Faith Family Technology Network） https://stopaipersonhood.org/",
+          warn: "留保あり"
+        },
+        {
+          title: "BPI原則、｢本人の顔を借りるな｣と押し返す",
+          date: "2026年12月上旬の続報シリーズ",
+          day: "2026-12-08",
+          front: "本人確認・なりすましの戦線",
+          delta: -25,
+          pushWho: "AIエージェントの普及側",
+          pushAct: "本人の代理として、顔や権限を借りて動けるようにしたい",
+          guardWho: "銀行業界（BPI原則）",
+          guardAct: "本人の顔を借りるな。責任は顧客と提供会社へ、と線を守る",
+          what: "銀行業界の原則（BPI原則）が、AIエージェントに本人の本人確認を肩代わりさせない線を明確にした。エージェントが本人の代理として動く場面が増える中で、｢本人の顔を借りるな｣という線引きだ。\n\n原則はあわせて、承認のない行為の責任は提供会社の側にあること、そしてエージェントの行為の記録を残して、後から再構成できることも求めている。誰が・いつ・何を承認したのかを辿れることが、線を守るための条件として置かれた。\n\n面白いのは、このラウンドで守る側に立っているのが銀行業界、つまり企業側だという点。押す／守るは国対企業で固定されるものではなく、出来事ごとに組み替わる。なおこの件はテイルのニュースピック経由で、原則の文面そのものは未確認という留保つき。",
+          move: "守る側が大きく押し返したラウンド。領地は守る側へぐっと戻った。守る側にも企業（銀行業界）がいるのが、このマップのポイント。",
+          deltaRead: "記録を残す要求は、窓口を細かくして意図の濃度勾配を見えるようにする要求でもある。線を守る行為が、かえって新しい仕組み（帳簿）を生む。",
+          src: "出典：テイルのニュースピック（AI人格ニュース続報シリーズ）",
+          warn: ""
+        },
+        {
+          title: "EU、AIを｢製品｣として数える側へ",
+          date: "2026年12月9日（国内法への移行期限日）",
+          day: "2026-12-09",
+          front: "責任の宛先の戦線",
+          delta: 35,
+          pushWho: "EU（国・地域の側）",
+          pushAct: "ソフトウェアとAIを｢製品｣に含め、提供者を製造者として責任を負わせたい",
+          guardWho: "AIを提供する企業側",
+          guardAct: "学習で変わり続けるものまで、作り手の責任と言われると困る、という線",
+          what: "新しい製造物責任指令（Directive (EU) 2024/2853）で、AIシステムは｢製品｣として数えられ、提供者が製造者として扱われる。2026年12月9日は、各加盟国がこの指令を国内法へ移す期限の日だった。\n\nポイントは、市場に出たあと学習して新しい振る舞いを獲得し、それで害を起こしても、製造者の責任は残るという設計。さらに、製品を実質的に改変した者は、その改変について新しい製造者になる。｢学習で変わり続けるものは作り手の責任ではない｣という線は、ここでは通らない。\n\n留保として、各加盟国が期限までに移行を終えたかは未確認で、｢EU全域で一斉に施行された｣とは言えない。出典もLegal 500／Gibson Dunnの解説経由で、指令本文そのものは未確認。",
+          move: "このシリーズ最大の押し込み。国・地域の側が境界を一気に押し広げた。ただし各加盟国が期限までに移行を終えたかは未確認で、｢EU全域で一斉施行｣とは言えない留保つき。",
+          deltaRead: "人格を発行するのではなく、製品として数えることで責任の宛先を固定する話。単位の境界を｢誰が書き換えたか｣で引き直す読みになる。",
+          src: "出典：Legal 500／Gibson Dunnの解説（テイルのニュースピックより。指令本文そのものは未確認）",
+          warn: "留保あり"
+        },
+        {
+          title: "米CLAIM Act、責任の錨を開発会社へ",
+          date: "2026年12月9日（米国時間・法案提出）",
+          day: "2026-12-09",
+          front: "責任の宛先の戦線",
+          delta: 20,
+          pushWho: "米国の議員・被害を受ける側",
+          pushAct: "自律的AIエージェントに害を受けた人が、モデル開発会社に責任を問える道を作りたい",
+          guardWho: "モデル開発会社",
+          guardAct: "エージェントの振る舞い全部を作り手の責任にするのは広すぎる、という線",
+          what: "Clear Liability for Artificial Intelligence Misconduct（CLAIM）Actが上下両院に提出された。狙いは、AIエージェントに害を受けた人が開発会社へ責任を問うて回復できる道を作ること。\n\n10月の討論草案には｢人間がやれば不法行為になる行為は開発者が責任を負う｣｢意図は人間と同じ精神状態と推定する｣という設計があったが、提出版に残っているかは未確認。\n\nそして何より、これは成立した法律ではなく、提出された法案の段階だ。盤面では｢案｣の旗つきで扱う。",
+          move: "押す側がさらに押し込んだ。ただしこれは成立した法律ではなく、提出された法案。盤面では｢案｣の旗つきで扱う。",
+          deltaRead: "EUが製造者へ錨を下ろしたのに対し、こちらはさらに上流、型の作り手である開発会社へ錨を戻す案。意図の推定が残っていれば、人格の仮発行にかなり近い部品になる。",
+          src: "出典：テイルのニュースピック（条文そのものは未読）",
+          warn: "法案の段階"
+        },
+        {
+          title: "米TRACE Act、配布の窓口で｢受け手に名札｣",
+          date: "2026年12月9日（米国時間・法案提出）",
+          day: "2026-12-09",
+          front: "配布・登録の戦線",
+          delta: 20,
+          pushWho: "米国の議員・規制側（Gottheimer・Moolenaar両下院議員）",
+          pushAct: "Hugging FaceやGitHub等で、外国勢力開発の強力なAIモデル／エージェント／ハッキングツールを扱う人に登録を求めたい",
+          guardWho: "オープンソース配布の自由",
+          guardAct: "誰でもモデルやツールを配れる・受け取れる、今の開かれた配布の線を守りたい",
+          what: "Gottheimer・Moolenaar両下院議員がTRACE Actを提出した。Hugging FaceやGitHub等で、外国勢力開発の強力なAIモデル／エージェント／ハッキングツールを扱う人の登録を求める案。\n\n狙う場所は、モデルそのものではなく配布の窓口だ。誰が受け取ったのかを登録で押さえることで、後から責任を辿れるようにする線引きになる。\n\nただし提出されただけで、成立した法律ではない。罰金額・担当省庁・｢強力｣の定義は公式リリースに無く、未確認。",
+          move: "配布の窓口に、受け手への名札という新しい境界が引かれようとしているラウンド。押す側が押し込んだ形だが、あくまで｢案｣の旗つき。",
+          deltaRead: "型が匿名でコピーされるから、配布の窓口で受け手の人間に名札を付け直し、責任の錨を重りのある人間へ下ろす動き。",
+          src: "出典：Gottheimer下院議員公式リリース https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools",
+          warn: "法案の段階"
+        },
+        {
+          title: "米HOLD Act、分裂した資産を｢180日持て｣",
+          date: "2026年12月9日（米国時間・法案提出）",
+          day: "2026-12-09",
+          front: "あわい・フォークの戦線",
+          delta: 15,
+          pushWho: "米国の議員・正統を決めさせない側（Lummis上院議員）",
+          pushAct: "単一資産現物クリプトETF／ETP発行者に、ハードフォーク時の扱いの事前開示と分裂資産の180日保持を求め、あわいの幅を制度で確保したい",
+          guardWho: "大きな機関が正統を決める力",
+          guardAct: "正統を決めて片方を消してしまえる、今の力の線を守りたい",
+          what: "Lummis上院議員がHOLD Actを提出した。単一資産現物クリプトETF／ETP発行者に、ハードフォーク時の扱いの事前開示と、分裂資産の180日保持を求める案。チェーンが割れた瞬間に片方を切り捨てず、しばらく両方を抱えさせる設計だ。\n\n｢有意なフォーク｣は、分裂側の時価総額が参照チェーン側の10%以上を30取引日連続した場合とされる。\n\nただし、これは提出されただけで、成立した法律ではない。Lummis議員の任期は2027年1月3日までで、成立見通しは不透明。",
+          move: "チェーンが割れた瞬間に片方を消さず、180日は両方を抱えさせる線が引かれようとしているラウンド。こちらも｢案｣の旗つきで、押す側があわいの幅ぶん押し込んだ形。",
+          deltaRead: "チェーンが割れてコピーが2つになったとき、180日というあわいの幅を制度で確保して市場と利用者の選択に預ける。10%×30日は、割れた単位が数えられる重さを持ったかの判定。",
+          src: "出典：The Block https://www.theblock.co/news/regulation/2026-12-09-se-lummis-pushes-crypto-etf-protections-warnings-future-quantum-threats-453120",
+          warn: "法案の段階"
+        }
+      ];
+
+      var idx = 0;
+      var playing = false, playTimer = null;
+
+      function cumulative(upto){
+        var s = 0;
+        for (var i = 0; i <= upto; i++) s += EVENTS[i].delta;
+        return Math.max(-100, Math.min(100, s));
+      }
+      function borderPath(centerX, bulge){
+        // wavy vertical border with an exaggerated bulge
+        var pts = [];
+        var H = 400, seg = 8;
+        for (var i = 0; i <= seg; i++){
+          var y = (H / seg) * i;
+          var t = i / seg;
+          var wave = Math.sin(t * Math.PI * 3) * 10;
+          var b = Math.sin(t * Math.PI) * bulge;
+          pts.push([centerX + wave + b, y]);
+        }
+        var d = "M" + pts[0][0].toFixed(1) + "," + pts[0][1];
+        for (var j = 1; j < pts.length; j++){
+          var p = pts[j], q = pts[j-1];
+          var mx = ((p[0]+q[0])/2).toFixed(1), my = ((p[1]+q[1])/2).toFixed(1);
+          d += " Q" + q[0].toFixed(1) + "," + q[1].toFixed(1) + " " + mx + "," + my;
+        }
+        d += " L" + pts[pts.length-1][0].toFixed(1) + "," + pts[pts.length-1][1];
+        return d;
+      }
+      function landPaths(centerX, bulge){
+        var b = borderPath(centerX, bulge);
+        var push = b + " L0,400 L0,0 Z";
+        var guard = b + " L800,400 L800,0 Z";
+        // rebuild properly: border path goes top->bottom; close along edges
+        push = b.replace(/^M/, "M0,0 L") + " L0,400 Z";
+        guard = b + " L800,400 L800,0 Z";
+        return { push: push, guard: guard, border: b };
+      }
+
+      var anim = { fromX: 400, toX: 400, fromB: 0, toB: 0, start: 0 };
+      function animateBorder(){
+        var now = performance.now();
+        var t = Math.min(1, (now - anim.start) / 900);
+        var e = 1 - Math.pow(1 - t, 3);
+        var cx = anim.fromX + (anim.toX - anim.fromX) * e;
+        var bg = anim.fromB + (anim.toB - anim.fromB) * e;
+        var paths = landPaths(cx, bg);
+        document.getElementById("landPush").setAttribute("d", paths.push);
+        document.getElementById("landGuard").setAttribute("d", paths.guard);
+        document.getElementById("borderLine").setAttribute("d", paths.border);
+        document.getElementById("borderGlow").setAttribute("d", paths.border);
+        var figP = document.getElementById("figPush");
+        var figG = document.getElementById("figGuard");
+        figP.setAttribute("transform", "translate(" + (cx - 52) + ",200)");
+        figG.setAttribute("transform", "translate(" + (cx + 52) + ",200)");
+        if (t < 1) requestAnimationFrame(animateBorder);
+      }
+
+      function render(){
+        var ev = EVENTS[idx];
+        var score = cumulative(idx);
+        document.getElementById("roundTitle").textContent = "第" + (idx + 1) + "ラウンド：" + ev.front;
+        document.getElementById("roundDate").textContent = ev.date;
+        document.getElementById("scoreNum").textContent = (score > 0 ? "+" : "") + score;
+        document.getElementById("meterPin").style.left = (50 + score / 2) + "%";
+
+        document.getElementById("campPushWho").textContent = ev.pushWho;
+        document.getElementById("campPushAct").textContent = ev.pushAct;
+        document.getElementById("campGuardWho").textContent = ev.guardWho;
+        document.getElementById("campGuardAct").textContent = ev.guardAct;
+
+        document.getElementById("evTitle").textContent = ev.title;
+        var tags = '<span class="tag">' + ev.front + '</span>' +
+          '<span class="tag push">押す側：' + ev.pushWho + '</span>' +
+          '<span class="tag guard">守る側：' + ev.guardWho + '</span>';
+        if (ev.warn) tags += '<span class="tag warn">' + ev.warn + '</span>';
+        document.getElementById("evTags").innerHTML = tags;
+        var dEl = document.getElementById("evDelta");
+        dEl.className = "delta " + (ev.delta >= 0 ? "plus" : "minus");
+        dEl.textContent = ev.delta >= 0
+          ? "この出来事の押し込み：押す側 +" + ev.delta + "（領地が広がった）"
+          : "この出来事の押し込み：守る側 " + ev.delta + "（領地を奪い返した）";
+        document.getElementById("vsPush").textContent = ev.pushWho + " ― " + ev.pushAct;
+        document.getElementById("vsGuard").textContent = ev.guardWho + " ― " + ev.guardAct;
+        var whatBox = document.getElementById("evWhat");
+        whatBox.innerHTML = "";
+        ev.what.split("\n\n").forEach(function(t){
+          var p = document.createElement("p");
+          p.textContent = t;
+          whatBox.appendChild(p);
+        });
+        document.getElementById("evMove").textContent = ev.move;
+        document.getElementById("evDelta2").textContent = ev.deltaRead;
+        document.getElementById("evSrc").textContent = ev.src;
+
+        // arrows emphasis: the side that won this round pushes harder
+        document.getElementById("arrowsPush").style.opacity = ev.delta >= 0 ? "1" : "0.25";
+        document.getElementById("arrowsGuard").style.opacity = ev.delta >= 0 ? "0.25" : "1";
+
+        // animate border (exaggerated: bulge proportional to this event's delta)
+        var targetX = 400 + score * 1.6;
+        anim.fromX = anim.toX; anim.toX = targetX;
+        anim.fromB = anim.toB; anim.toB = ev.delta * 1.5;
+        anim.start = performance.now();
+        requestAnimationFrame(animateBorder);
+
+        var box = document.getElementById("stageBox");
+        box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+
+        document.getElementById("btnPrev").disabled = idx === 0;
+        document.getElementById("btnNext").disabled = idx === EVENTS.length - 1;
+
+        var items = document.querySelectorAll(".tl-item");
+        items.forEach(function(el, i){ el.setAttribute("aria-pressed", i === idx ? "true" : "false"); });
+      }
+
+      // timeline build: group rounds by week (Monday start), one issue (No.) per week
+      function mondayOf(iso){
+        var d = new Date(iso + "T00:00:00");
+        var back = (d.getDay() + 6) % 7; // Monday = 0
+        d.setDate(d.getDate() - back);
+        return d;
+      }
+      function fmtMD(d){ return (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
+      var tl = document.getElementById("tlList");
+      var weekGroups = [], groupByKey = {};
+      EVENTS.forEach(function(ev, i){
+        var mon = mondayOf(ev.day);
+        var key = mon.getFullYear() + "-" + (mon.getMonth() + 1) + "-" + mon.getDate();
+        var g = groupByKey[key];
+        if (!g){ g = { monday: mon, items: [] }; groupByKey[key] = g; weekGroups.push(g); }
+        g.items.push(i);
+      });
+      weekGroups.forEach(function(g, gi){
+        var wrap = document.createElement("div"); wrap.className = "tl-week";
+        var sun = new Date(g.monday); sun.setDate(sun.getDate() + 6);
+        var head = document.createElement("div"); head.className = "tl-week-head";
+        var wno = document.createElement("span"); wno.className = "tl-week-no"; wno.textContent = "No." + (gi + 1);
+        var wnm = document.createElement("span"); wnm.className = "tl-week-name"; wnm.textContent = fmtMD(g.monday) + "の週";
+        var wrg = document.createElement("span"); wrg.className = "tl-week-range"; wrg.textContent = fmtMD(g.monday) + "（月）〜" + fmtMD(sun) + "（日）";
+        var wsum = 0; g.items.forEach(function(i){ wsum += EVENTS[i].delta; });
+        var wsm = document.createElement("span"); wsm.className = "tl-week-sum";
+        wsm.style.color = wsum >= 0 ? "var(--push)" : "var(--guard)";
+        wsm.textContent = "この週の押し込み：" + (wsum >= 0 ? "押す側 +" + wsum : "守る側 " + wsum);
+        head.appendChild(wno); head.appendChild(wnm); head.appendChild(wrg); head.appendChild(wsm);
+        wrap.appendChild(head);
+        var list = document.createElement("div"); list.className = "tl-list";
+        g.items.forEach(function(i){
+          var ev = EVENTS[i];
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "tl-item"; b.setAttribute("aria-pressed", "false");
+          var no = document.createElement("span"); no.className = "no"; no.textContent = "第" + (i + 1) + "ラウンド ／ " + ev.front;
+          var t = document.createElement("span"); t.className = "t"; t.textContent = ev.title;
+          var d = document.createElement("span"); d.className = "d"; d.textContent = ev.date;
+          var mv = document.createElement("span"); mv.className = "move";
+          mv.style.color = ev.delta >= 0 ? "var(--push)" : "var(--guard)";
+          mv.textContent = ev.delta >= 0 ? "押す側 +" + ev.delta : "守る側 " + ev.delta;
+          b.appendChild(no); b.appendChild(t); b.appendChild(d); b.appendChild(mv);
+          b.addEventListener("click", function(){ stopPlay(); idx = i; render(); });
+          list.appendChild(b);
+        });
+        wrap.appendChild(list);
+        tl.appendChild(wrap);
+      });
+
+      function stopPlay(){
+        playing = false;
+        if (playTimer) { clearInterval(playTimer); playTimer = null; }
+        document.getElementById("btnPlay").textContent = "▶ ぜんぶ再生";
+      }
+      document.getElementById("btnPrev").addEventListener("click", function(){ stopPlay(); if (idx > 0){ idx--; render(); } });
+      document.getElementById("btnNext").addEventListener("click", function(){ stopPlay(); if (idx < EVENTS.length - 1){ idx++; render(); } });
+      document.getElementById("btnReset").addEventListener("click", function(){ stopPlay(); idx = 0; render(); });
+      document.getElementById("btnPlay").addEventListener("click", function(){
+        if (playing){ stopPlay(); return; }
+        playing = true;
+        document.getElementById("btnPlay").textContent = "⏸ とめる";
+        idx = 0; render();
+        playTimer = setInterval(function(){
+          if (idx >= EVENTS.length - 1){ stopPlay(); return; }
+          idx++; render();
+        }, 2600);
+      });
+
+      // ダブタップ拡大をオフ（ピンチ拡大はそのまま残す）
+      document.addEventListener("dblclick", function(e){ e.preventDefault(); }, { passive: false });
+
+      render();
+    </script>
+  </body>
+</html>

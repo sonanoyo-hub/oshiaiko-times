@@ -358,7 +358,7 @@
             <button type="button" id="btnPrev">← 前の出来事</button>
             <button type="button" id="btnPlay" class="primary">▶ ぜんぶ再生</button>
             <button type="button" id="btnNext">次の出来事 →</button>
-            <button type="button" id="btnReset">最初にもどす</button>
+            <button type="button" id="btnReset">最新にもどす</button>
           </div>
           <p class="exagg">線の移動量は<b>誇張表現</b>。勢いの違いを見せるためのデフォルメだよ。</p>
         </div>
@@ -386,7 +386,7 @@
       <!-- ======= TIMELINE ======= -->
       <section class="card timeline">
         <h2>出来事のタイムライン</h2>
-        <p style="font-size:.88rem;color:var(--ink2);margin:.2em 0 0">テイルが拾ってきたAI人格・責任ニュースの続報シリーズ（2026年12月上旬）から。新しいニュースが来たら、ここにラウンドが増えていく想定。</p>
+        <p style="font-size:.88rem;color:var(--ink2);margin:.2em 0 0">テイルが拾ってきたAI人格・責任ニュースの続報シリーズ（2026年12月上旬）から。新しいものが上になるよう並べてある。新しいニュースが来たら、一番上にラウンドが増えていく想定。</p>
         <div id="tlList"></div>
       </section>
 
@@ -575,13 +575,29 @@
         }
       ];
 
-      var idx = 0;
+      // 表示は新しい順（降順）。EVENTSへの追加位置にかかわらず day で並べ替え、
+      // 同じ日は後から足したラウンドを上にする。今後ラウンドを足しても自動で一番上に来る。
+      // ラウンド番号と押し込み度の累計は、時系列（古い順）で数えたまま変えない。
+      var CHRONO = EVENTS.map(function(ev, i){ return i; }).sort(function(a, b){
+        if (EVENTS[a].day !== EVENTS[b].day) return EVENTS[a].day < EVENTS[b].day ? -1 : 1;
+        return a - b;
+      });
+      var ORDER = CHRONO.slice().reverse(); // 新しい順の表示順
+      var ROUND_NO = {}, CUMULATIVE = {};
+      (function(){
+        var s = 0;
+        CHRONO.forEach(function(i, pos){
+          ROUND_NO[i] = pos + 1;
+          s += EVENTS[i].delta;
+          CUMULATIVE[i] = Math.max(-100, Math.min(100, s));
+        });
+      })();
+
+      var idx = ORDER[0]; // 最初に開くのは最新のラウンド
       var playing = false, playTimer = null;
 
-      function cumulative(upto){
-        var s = 0;
-        for (var i = 0; i <= upto; i++) s += EVENTS[i].delta;
-        return Math.max(-100, Math.min(100, s));
+      function cumulative(i){
+        return CUMULATIVE[i];
       }
       function borderPath(centerX, bulge){
         // wavy vertical border with an exaggerated bulge
@@ -635,7 +651,7 @@
       function render(){
         var ev = EVENTS[idx];
         var score = cumulative(idx);
-        document.getElementById("roundTitle").textContent = "第" + (idx + 1) + "ラウンド：" + ev.front;
+        document.getElementById("roundTitle").textContent = "第" + ROUND_NO[idx] + "ラウンド：" + ev.front;
         document.getElementById("roundDate").textContent = ev.date;
         document.getElementById("scoreNum").textContent = (score > 0 ? "+" : "") + score;
         document.getElementById("meterPin").style.left = (50 + score / 2) + "%";
@@ -683,11 +699,14 @@
         var box = document.getElementById("stageBox");
         box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
 
-        document.getElementById("btnPrev").disabled = idx === 0;
-        document.getElementById("btnNext").disabled = idx === EVENTS.length - 1;
+        var pos = CHRONO.indexOf(idx);
+        document.getElementById("btnPrev").disabled = pos === 0;
+        document.getElementById("btnNext").disabled = pos === CHRONO.length - 1;
 
         var items = document.querySelectorAll(".tl-item");
-        items.forEach(function(el, i){ el.setAttribute("aria-pressed", i === idx ? "true" : "false"); });
+        items.forEach(function(el){
+          el.setAttribute("aria-pressed", Number(el.getAttribute("data-index")) === idx ? "true" : "false");
+        });
       }
 
       // timeline build: group rounds by week (Monday start), one issue (No.) per week
@@ -700,18 +719,22 @@
       function fmtMD(d){ return (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
       var tl = document.getElementById("tlList");
       var weekGroups = [], groupByKey = {};
-      EVENTS.forEach(function(ev, i){
+      // 週のNo.は古い週から数える（No.1が一番古い週）ため、まず時系列で束ねる
+      CHRONO.forEach(function(i){
+        var ev = EVENTS[i];
         var mon = mondayOf(ev.day);
         var key = mon.getFullYear() + "-" + (mon.getMonth() + 1) + "-" + mon.getDate();
         var g = groupByKey[key];
         if (!g){ g = { monday: mon, items: [] }; groupByKey[key] = g; weekGroups.push(g); }
         g.items.push(i);
       });
-      weekGroups.forEach(function(g, gi){
+      weekGroups.forEach(function(g, gi){ g.no = gi + 1; });
+      // 表示は新しい週・新しいラウンドが上（No.3 → No.2 → No.1）
+      weekGroups.slice().reverse().forEach(function(g){
         var wrap = document.createElement("div"); wrap.className = "tl-week";
         var sun = new Date(g.monday); sun.setDate(sun.getDate() + 6);
         var head = document.createElement("div"); head.className = "tl-week-head";
-        var wno = document.createElement("span"); wno.className = "tl-week-no"; wno.textContent = "No." + (gi + 1);
+        var wno = document.createElement("span"); wno.className = "tl-week-no"; wno.textContent = "No." + g.no;
         var wnm = document.createElement("span"); wnm.className = "tl-week-name"; wnm.textContent = fmtMD(g.monday) + "の週";
         var wrg = document.createElement("span"); wrg.className = "tl-week-range"; wrg.textContent = fmtMD(g.monday) + "（月）〜" + fmtMD(sun) + "（日）";
         var wsum = 0; g.items.forEach(function(i){ wsum += EVENTS[i].delta; });
@@ -721,11 +744,12 @@
         head.appendChild(wno); head.appendChild(wnm); head.appendChild(wrg); head.appendChild(wsm);
         wrap.appendChild(head);
         var list = document.createElement("div"); list.className = "tl-list";
-        g.items.forEach(function(i){
+        g.items.slice().reverse().forEach(function(i){
           var ev = EVENTS[i];
           var b = document.createElement("button");
           b.type = "button"; b.className = "tl-item"; b.setAttribute("aria-pressed", "false");
-          var no = document.createElement("span"); no.className = "no"; no.textContent = "第" + (i + 1) + "ラウンド ／ " + ev.front;
+          b.setAttribute("data-index", i);
+          var no = document.createElement("span"); no.className = "no"; no.textContent = "第" + ROUND_NO[i] + "ラウンド ／ " + ev.front;
           var t = document.createElement("span"); t.className = "t"; t.textContent = ev.title;
           var d = document.createElement("span"); d.className = "d"; d.textContent = ev.date;
           var mv = document.createElement("span"); mv.className = "move";
@@ -744,17 +768,27 @@
         if (playTimer) { clearInterval(playTimer); playTimer = null; }
         document.getElementById("btnPlay").textContent = "▶ ぜんぶ再生";
       }
-      document.getElementById("btnPrev").addEventListener("click", function(){ stopPlay(); if (idx > 0){ idx--; render(); } });
-      document.getElementById("btnNext").addEventListener("click", function(){ stopPlay(); if (idx < EVENTS.length - 1){ idx++; render(); } });
-      document.getElementById("btnReset").addEventListener("click", function(){ stopPlay(); idx = 0; render(); });
+      // 前の出来事＝ひとつ古いラウンド（タイムラインでは下）、次の出来事＝ひとつ新しいラウンド（上）
+      document.getElementById("btnPrev").addEventListener("click", function(){
+        stopPlay();
+        var pos = CHRONO.indexOf(idx);
+        if (pos > 0){ idx = CHRONO[pos - 1]; render(); }
+      });
+      document.getElementById("btnNext").addEventListener("click", function(){
+        stopPlay();
+        var pos = CHRONO.indexOf(idx);
+        if (pos < CHRONO.length - 1){ idx = CHRONO[pos + 1]; render(); }
+      });
+      document.getElementById("btnReset").addEventListener("click", function(){ stopPlay(); idx = ORDER[0]; render(); });
       document.getElementById("btnPlay").addEventListener("click", function(){
         if (playing){ stopPlay(); return; }
         playing = true;
         document.getElementById("btnPlay").textContent = "⏸ とめる";
-        idx = 0; render();
+        idx = CHRONO[0]; render();
         playTimer = setInterval(function(){
-          if (idx >= EVENTS.length - 1){ stopPlay(); return; }
-          idx++; render();
+          var pos = CHRONO.indexOf(idx);
+          if (pos >= CHRONO.length - 1){ stopPlay(); return; }
+          idx = CHRONO[pos + 1]; render();
         }, 2600);
       });
 

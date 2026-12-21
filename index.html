@@ -302,7 +302,7 @@
         <div class="stage-head">
           <div class="round"><span id="roundTitle">第1ラウンド</span><small id="roundDate"></small></div>
           <div class="scorebox">
-            <div class="label">押し込み度（押す側 ←→ 守る側）</div>
+            <div class="label" id="scoreLabel">押し込み度（押す側 ←→ 守る側）</div>
             <div class="num" id="scoreNum">0</div>
             <div class="meter" aria-hidden="true"><div class="pin" id="meterPin" style="left:50%"></div></div>
           </div>
@@ -386,7 +386,7 @@
       <!-- ======= TIMELINE ======= -->
       <section class="card timeline">
         <h2>出来事のタイムライン</h2>
-        <p style="font-size:.88rem;color:var(--ink2);margin:.2em 0 0">テイルが拾ってきたAI人格・責任ニュースの続報シリーズ（2026年12月上旬）から。新しいものが上になるよう並べてある。新しいニュースが来たら、一番上にラウンドが増えていく想定。</p>
+        <p style="font-size:.88rem;color:var(--ink2);margin:.2em 0 0">テイルが拾ってきたAI人格・責任ニュースの続報シリーズ（2026年12月）から。新しいものが上になるよう並べてある。新しいニュースが来たら、一番上にラウンドが増えていく想定。</p>
         <div id="tlList"></div>
       </section>
 
@@ -620,32 +620,72 @@
           deltaRead: "前回のSolidは、AIエージェントに自分の機械と口座と予算を持たせた。翌日テキサスは、AIは銀行口座を持てず、自分の名前で契約もできないと言い出した。同じ週に、窓口を増やす会社と、窓口の所有者を人間に固定する法案が並んだわけだ。△学の言葉で言えば、単位として数えるかどうかは能力の濃さだけでは決まらず、3人目がその単位を宛先として扱うかどうかで決まる。テキサスは3人目になることを、州として先に断った。ただし責任の宛先を空欄にしないための設計でもある。AIの責任欄を空欄のままにせず、人間の側へ書き戻す法案だ。",
           src: "出典：Allen Weekly（法案の内容と提出状況） https://allenweekly.news/article/ai-systems-could-never-be-treated-as-people-under-texas-law-under-a-bill-from-the-senator-whose-collin-county-office-is-in-allen ／ The Alliance for Secure AI Action（12月18日の支持表明） https://secureainow.org/press-release/the-alliance-endorses-texas-sen-angela-paxtons-ai-accountability-act/",
           warn: "法案の段階"
+        },
+        {
+          title: "ブラジルの銀行はAIを口座に入れ、HSBCは締め出した。",
+          date: "2026年12月16日（HSBCの知らせの日。Nubankは12月14日）",
+          day: "2026-12-16",
+          weekMonday: "2026-12-21",
+          front: "口座の窓口の戦線",
+          delta: -5,
+          pushWho: "Nubankと、口座につながる外部AIアシスタント",
+          pushAct: "読むことと支払いの準備までは開き、最後の承認は人間に残す形で窓口を増やした",
+          guardWho: "HSBC",
+          guardAct: "身元、同意、責任の標準が整うまでは、外のAIに口座の窓口そのものを渡さない",
+          what: "同じ週に、銀行の窓口が正反対に動いた。12月14日、ブラジルのNubankは｢Nubank for Agents｣を始めた。客が自分の口座にChatGPTなどの外部AIアシスタントをつなぎ、残高や取引、カードの請求や限度額を調べさせたり、オンライン購入のPix支払いを準備させたりできる。ただし支払いを完了させることはAIにはできない。客がアプリの中で店と金額を確認し、パスワードで承認して初めてお金が動く。人への送金、カード払い、融資の申し込みは範囲外で、権限と上限は客が決め、いつでも取り消せる。\n\n2日後の12月16日、HSBCは逆の知らせを出した。第三者のAIエージェントは、客の口座にアクセスすることも、デジタルバンキングの中で取引することも認めない。支払い、入金、資金移動、契約、セキュリティ設定や個人情報の変更、そして権限の委任そのものまで、まとめて閉じた。世界で約4,100万人の客を抱える銀行の判断で、報道ではMetaのMuseやOpenAIのdotsのような新しい消費者向けエージェントの登場が背景として挙げられた。\n\nHSBCの最高AI責任者デビッド・ライスは、締め出しは恒久的な拒否ではなく、リスクを安全に管理できるようになるまでの当面の措置だと説明した。原則は2つ。｢身元なき権限なし｣と｢責任なき行為なし｣。銀行は、そのエージェントが誰で、誰が運営し、誰の利益を代表し、客が本当に許可したのかを確かめられなければならない。権限は、できること、対象の口座、上限、期限まで具体的に書かれ、客が変えられる形でなければならない、という。",
+          move: "境界線は、AIが賢いかどうかではなく、窓口の形で引かれた。Nubankは、AIに客のパスワードを預けて客になりすまさせるのではなく、AI専用の接続を用意し、権限を絞り、最後に人間が承認する形にした。HSBCは、その形が銀行同士・国同士で共通の標準になるまでは、入口自体を開けないと言った。開いた側も閉じた側も、実は同じことを言っている。AIが人間の鍵を借りて入る形は駄目で、AIにはAIの身元と、絞られた権限と、間違えたときの責任の宛先が要る。",
+          deltaRead: "テキサスは、AIは自分の名前で契約できないと言った。Solidは、AIに自分の機械と口座と予算を持たせた。その間に銀行が挟まって、もっと実務的な問いを出した。AIが窓口に立つとき、銀行は誰と取引しているのか。Nubankの答えは、AIは準備する者で、決める者は人間、という分業だ。HSBCの答えは、その分業を証明できる身元と責任の仕組みが揃うまで待つ、というものだ。△学の言葉で言えば、単位の境界は能力だけでは決まらず、3人目がその単位を宛先として扱える形になっているかで決まる。銀行は3人目の中でも一番厳しい部類で、宛先の形が整うまでは名前を呼ばない。",
+          src: "出典：Nubank公式（2026年12月14日発表） https://nu.com/en/newsroom/company/nubank-customers-can-now-use-ai-agents-to-check-their-accounts-and-prepare-online-payments ／ HSBCの12月16日の知らせとライスの原則を伝える報道まとめ https://aifrontierpost.com/articles/hsbc-blocks-third-party-ai-agents-accounts-dec16/",
+          warn: ""
         }
       ];
 
       // 表示は新しい順（降順）。EVENTSへの追加位置にかかわらず day で並べ替え、
       // 同じ日は後から足したラウンドを上にする。今後ラウンドを足しても自動で一番上に来る。
       // ラウンド番号と押し込み度の累計は、時系列（古い順）で数えたまま変えない。
+      // 週の割り当ては通常 day の属する週（月曜始まり）。
+      // 出来事の日付と掲載する号がずれるラウンドは weekMonday で週を明示指定でき、
+      // 並び順・ラウンド番号・週分けはその週を基準にする（表示日付は day のまま）。
+      function sortDay(ev){ return ev.weekMonday || ev.day; }
+      function mondayOf(iso){
+        var d = new Date(iso + "T00:00:00");
+        var back = (d.getDay() + 6) % 7; // Monday = 0
+        d.setDate(d.getDate() - back);
+        return d;
+      }
+      function weekKey(ev){
+        var mon = mondayOf(sortDay(ev));
+        return mon.getFullYear() + "-" + (mon.getMonth() + 1) + "-" + mon.getDate();
+      }
       var CHRONO = EVENTS.map(function(ev, i){ return i; }).sort(function(a, b){
-        if (EVENTS[a].day !== EVENTS[b].day) return EVENTS[a].day < EVENTS[b].day ? -1 : 1;
+        var da = sortDay(EVENTS[a]), db = sortDay(EVENTS[b]);
+        if (da !== db) return da < db ? -1 : 1;
         return a - b;
       });
       var ORDER = CHRONO.slice().reverse(); // 新しい順の表示順
-      var ROUND_NO = {}, CUMULATIVE = {};
+      var ROUND_NO = {}, WEEK_NO = {}, WEEK_SUM = {};
       (function(){
-        var s = 0;
-        CHRONO.forEach(function(i, pos){
-          ROUND_NO[i] = pos + 1;
-          s += EVENTS[i].delta;
-          CUMULATIVE[i] = Math.max(-100, Math.min(100, s));
+        CHRONO.forEach(function(i, pos){ ROUND_NO[i] = pos + 1; });
+        // 号（週）ごとの合計。メーターは全期間の累計ではなく、
+        // 表示中の号の週合計だけを反映し、週が変わるとリセットされる。
+        var sums = {}, nos = {}, nextNo = 1;
+        CHRONO.forEach(function(i){
+          var k = weekKey(EVENTS[i]);
+          if (!(k in sums)){ sums[k] = 0; nos[k] = nextNo++; }
+          sums[k] += EVENTS[i].delta;
+        });
+        CHRONO.forEach(function(i){
+          var k = weekKey(EVENTS[i]);
+          WEEK_NO[i] = nos[k];
+          WEEK_SUM[i] = Math.max(-100, Math.min(100, sums[k]));
         });
       })();
 
       var idx = ORDER[0]; // 最初に開くのは最新のラウンド
       var playing = false, playTimer = null;
 
-      function cumulative(i){
-        return CUMULATIVE[i];
+      function weekScore(i){
+        return WEEK_SUM[i];
       }
       function borderPath(centerX, bulge){
         // wavy vertical border with an exaggerated bulge
@@ -698,9 +738,10 @@
 
       function render(){
         var ev = EVENTS[idx];
-        var score = cumulative(idx);
+        var score = weekScore(idx);
         document.getElementById("roundTitle").textContent = "第" + ROUND_NO[idx] + "ラウンド：" + ev.front;
         document.getElementById("roundDate").textContent = ev.date;
+        document.getElementById("scoreLabel").textContent = "No." + WEEK_NO[idx] + "の押し込み度（押す側 ←→ 守る側）";
         document.getElementById("scoreNum").textContent = (score > 0 ? "+" : "") + score;
         document.getElementById("meterPin").style.left = (50 + score / 2) + "%";
 
@@ -758,19 +799,13 @@
       }
 
       // timeline build: group rounds by week (Monday start), one issue (No.) per week
-      function mondayOf(iso){
-        var d = new Date(iso + "T00:00:00");
-        var back = (d.getDay() + 6) % 7; // Monday = 0
-        d.setDate(d.getDate() - back);
-        return d;
-      }
       function fmtMD(d){ return (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
       var tl = document.getElementById("tlList");
       var weekGroups = [], groupByKey = {};
       // 週のNo.は古い週から数える（No.1が一番古い週）ため、まず時系列で束ねる
       CHRONO.forEach(function(i){
         var ev = EVENTS[i];
-        var mon = mondayOf(ev.day);
+        var mon = mondayOf(sortDay(ev));
         var key = mon.getFullYear() + "-" + (mon.getMonth() + 1) + "-" + mon.getDate();
         var g = groupByKey[key];
         if (!g){ g = { monday: mon, items: [] }; groupByKey[key] = g; weekGroups.push(g); }
